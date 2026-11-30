@@ -51,7 +51,6 @@ function acl_podeVer(string $pagina): bool
         'produto'     => ['garçom'],
         'venda'       => ['garçom'],
         'funcionario' => [],              // gestão de funcionários (garçons): só gerente
-        'empresa'     => [],              // config. de CNPJ/lugar da nota fiscal: só gerente
     ];
     return in_array($perfil, $mapa[$pagina] ?? [], true);
 }

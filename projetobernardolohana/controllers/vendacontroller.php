@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../models/venda.php';
 require_once __DIR__ . '/../models/produto.php';
 require_once __DIR__ . '/../models/produtovariacao.php';
-require_once __DIR__ . '/../models/empresa.php';
 require_once __DIR__ . '/../helpers/acl.php';
 
 class VendaController
@@ -207,8 +206,6 @@ class VendaController
         if (empty($itens)) {
             $itens = [$pedido];
         }
-
-        $empresa = (new Empresa())->buscar(); // null se o gerente ainda não configurou (ver ?controller=empresa)
 
         require_once __DIR__ . '/../views/nota_fiscal.php';
     }
