@@ -54,7 +54,6 @@ $semFoto = "public/assets/img/produto_sem_foto.png";
         <?php if (acl_podeVer('funcionario')): ?><a href="index.php?controller=funcionario&action=index">Funcionários</a><?php endif; ?>
         <?php if (acl_podeVer('produto')): ?><a href="index.php?controller=produto&action=index">Estoque</a><?php endif; ?>
         <a href="index.php?controller=venda&action=index" class="active">Pedidos</a>
-        <?php if (acl_podeVer('empresa')): ?><a href="index.php?controller=empresa&action=index">Empresa</a><?php endif; ?>
       </nav>
     </div>
   </header>

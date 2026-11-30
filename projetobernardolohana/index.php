@@ -53,13 +53,6 @@ switch ($controller) {
         require_once __DIR__ . '/controllers/pedidocontroller.php';
         $c = new PedidoController();
         break;
-
-    case 'empresa':
-        require_once __DIR__ . '/controllers/empresacontroller.php';
-        $c = new EmpresaController();
-        break;
-
-
     // Caminho padrão caso o controller não exista
     default:
         die("Controller inválido.");

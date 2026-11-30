@@ -31,7 +31,6 @@ function expedienteFormatado(?string $inicio, ?string $fim): string
         <a href="index.php?controller=funcionario&action=index" class="active">Funcionários</a>
         <?php if (acl_podeVer('produto')): ?><a href="index.php?controller=produto&action=index">Estoque</a><?php endif; ?>
         <?php if (acl_podeVer('venda')): ?><a href="index.php?controller=venda&action=index">Pedidos</a><?php endif; ?>
-        <?php if (acl_podeVer('empresa')): ?><a href="index.php?controller=empresa&action=index">Empresa</a><?php endif; ?>
       </nav>
     </div>
   </header>

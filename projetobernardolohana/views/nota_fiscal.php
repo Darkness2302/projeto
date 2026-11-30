@@ -1,8 +1,7 @@
 <?php
-// $pedido e $empresa vêm do VendaController::notaFiscal()
+// $pedido vem do VendaController::notaFiscal()
 //
-// ⚠️ Este documento é só uma RECRIAÇÃO VISUAL de nota fiscal — mesmo quando
-// o CNPJ é o real do restaurante (configurado em ?controller=empresa), a
+// Este documento é só uma RECRIAÇÃO VISUAL de nota fiscal — a
 // chave de acesso e o código de barras continuam fictícios/decorativos, sem
 // validade fiscal nenhuma: não emite, não se comunica com a SEFAZ e não
 // serve como documento fiscal de verdade. É só pra ficar com cara de nota.
@@ -32,8 +31,7 @@ function nfCnpjDV(array $digitos, array $pesos): int
     return $resto < 2 ? 0 : 11 - $resto;
 }
 
-/** Usado só enquanto o gerente ainda não configurou o CNPJ de verdade
- *  em ?controller=empresa (ver views/empresa.php). */
+/** Gera um CNPJ fictício para a nota demonstrativa. */
 function nfCnpjPlaceholder(): string
 {
     $base = [1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 1];
@@ -124,15 +122,11 @@ foreach ($itens as $it) {
 }
 $total = $subtotalNota - $descontoNota;
 
-// $empresa vem do VendaController::notaFiscal() — null se o gerente ainda
-// não configurou os dados reais em ?controller=empresa. Nesse caso, usa um
-// CNPJ/endereço de exemplo só pra nota não ficar com campo vazio.
-$empresaConfigurada = !empty($empresa['cnpj']);
-$cnpjDigitos = $empresaConfigurada ? $empresa['cnpj'] : nfCnpjPlaceholder();
+$cnpjDigitos = nfCnpjPlaceholder();
 $cnpjFmt     = nfCnpjFormatado($cnpjDigitos);
-$razaoSocial = $empresaConfigurada && !empty($empresa['razao_social']) ? $empresa['razao_social'] : 'Restaurante Panela Quente Ltda.';
-$lugar       = $empresaConfigurada && !empty($empresa['lugar']) ? $empresa['lugar'] : 'Rua das Panelas, 123 — Centro — Rio de Janeiro/RJ — CEP 20000-000';
-$telefoneNf  = $empresaConfigurada && !empty($empresa['telefone']) ? $empresa['telefone'] : '(21) 99010-5501';
+$razaoSocial = 'Restaurante Panela Quente Ltda.';
+$lugar       = 'Rua das Panelas, 123 — Centro — Rio de Janeiro/RJ — CEP 20000-000';
+$telefoneNf  = '(21) 99010-5501';
 $chave       = nfChaveAcesso($cnpjDigitos, (int)$pedido['id'], $pedido['data_pedido'] ?? 'now');
 $chaveFmt    = nfChaveFormatada($chave);
 /* QR Code decorativo: grade 25x25 com os três marcadores de canto,
@@ -212,9 +206,6 @@ $protocolo   = '133' . str_pad((string)((int)$pedido['id'] * 7919 % 100000000000
         <strong><?= htmlspecialchars($razaoSocial) ?></strong>
         <span><?= htmlspecialchars($lugar) ?></span>
         <span>CNPJ: <?= htmlspecialchars($cnpjFmt) ?> &nbsp;·&nbsp; IE: ISENTO &nbsp;·&nbsp; Tel: <?= htmlspecialchars($telefoneNf) ?></span>
-        <?php if (!$empresaConfigurada): ?>
-          <span class="nf-cnpj-provisorio">⚙️ CNPJ provisório — configure em "Empresa" (menu do gerente)</span>
-        <?php endif; ?>
       </div>
       <div class="nf-numero">
         <span class="nf-numero-label">NFC-e · NOTA FISCAL DE<br>CONSUMIDOR ELETRÔNICA</span>

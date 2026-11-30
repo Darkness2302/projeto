@@ -34,7 +34,7 @@
         Preencha com seus dados<br>para acessar a plataforma.
       </p>
 
-      <form method="post" action="/projetobernardolohana/index.php?controller=auth&action=login">
+      <form method="post" action="index.php?controller=auth&action=login">
         <div class="field-group">
           <div class="field">
             <label for="email">Email</label>
@@ -50,10 +50,6 @@
         <button type="submit" class="btn-entrar">Entrar</button>
       </form>
 
-      <div class="signup-prompt">
-        Não possui conta?
-        <a href="index.php?controller=usuario&action=create">Clique aqui para cadastrar-se.</a>
-      </div>
     </div>
   </div>
 

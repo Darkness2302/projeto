@@ -46,7 +46,6 @@ function recebimentoFormatado(?string $data, ?string $hora): string
           <a href="index.php?controller=funcionario&action=index">Funcionários</a>
         <?php endif; ?>
         <?php if (acl_podeVer('venda')): ?><a href="index.php?controller=venda&action=index">Pedidos</a><?php endif; ?>
-        <?php if (acl_podeVer('empresa')): ?><a href="index.php?controller=empresa&action=index">Empresa</a><?php endif; ?>
       </nav>
     </div>
   </header>
