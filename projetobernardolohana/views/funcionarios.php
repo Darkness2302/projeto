@@ -1,3 +1,4 @@
+
 <?php
 function expedienteFormatado(?string $inicio, ?string $fim): string
 {
@@ -37,7 +38,6 @@ function expedienteFormatado(?string $inicio, ?string $fim): string
 
   <div class="h-divider"></div>
 
-  <!-- ══ FORM: ADICIONAR / EDITAR FUNCIONÁRIO ══ -->
   <div class="form-section">
     <form method="post" action="index.php?controller=funcionario&action=salvar">
       <input type="hidden" name="id" value="<?= $editar ? (int)$editar['id'] : 0 ?>">
@@ -89,7 +89,6 @@ function expedienteFormatado(?string $inicio, ?string $fim): string
     </form>
   </div>
 
-  <!-- ══ CARGOS ══ -->
   <div class="cargos-box">
     <div class="cargos-titulo">Cargos</div>
     <?php if (!empty($_SESSION['flash_cargo'])): ?>
@@ -118,7 +117,6 @@ function expedienteFormatado(?string $inicio, ?string $fim): string
 
   <div class="h-divider" style="margin:4px 0;"></div>
 
-  <!-- ══ LISTA DE FUNCIONÁRIOS ══ -->
   <div class="list-wrap">
     <?php if (empty($funcionarios)): ?>
       <div class="empty-msg">Nenhum funcionário cadastrado ainda.</div>
@@ -156,6 +154,6 @@ function expedienteFormatado(?string $inicio, ?string $fim): string
     <?php endif; ?>
   </div>
 
-  <script src="public/assets/js/cep.js"></script>
+  <script src="public/assets/js/cep.js?v=10"></script>
 </body>
 </html>

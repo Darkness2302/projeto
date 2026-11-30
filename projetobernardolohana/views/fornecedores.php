@@ -1,3 +1,4 @@
+
 <?php
 function imagemFornecedorUrl(int $fornecedorId): ?string
 {
@@ -52,7 +53,6 @@ function recebimentoFormatado(?string $data, ?string $hora): string
 
   <div class="h-divider"></div>
 
-  <!-- ══ FORM: ADICIONAR / EDITAR FORNECEDOR ══ -->
   <div class="form-section">
     <form method="post" action="index.php?controller=fornecedor&action=salvar" enctype="multipart/form-data">
       <input type="hidden" name="id" value="<?= $editar ? (int)$editar['id'] : 0 ?>">
@@ -113,7 +113,6 @@ function recebimentoFormatado(?string $data, ?string $hora): string
 
   <div class="h-divider" style="margin:4px 0;"></div>
 
-  <!-- ══ LISTA DE FORNECEDORES ══ -->
   <div class="list-wrap">
     <?php if (empty($fornecedores)): ?>
       <div class="empty-msg">Nenhum fornecedor cadastrado ainda.</div>
@@ -159,7 +158,6 @@ function recebimentoFormatado(?string $data, ?string $hora): string
   </div>
 
   <script>
-    // Pré-visualização da logo escolhida, antes de salvar
     document.getElementById('logo-input').addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -172,6 +170,6 @@ function recebimentoFormatado(?string $data, ?string $hora): string
     });
   </script>
 
-  <script src="public/assets/js/cep.js"></script>
+  <script src="public/assets/js/cep.js?v=10"></script>
 </body>
 </html>
