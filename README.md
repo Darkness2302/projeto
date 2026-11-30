@@ -1,93 +1,132 @@
-# 🍲 Panela Quente
+# Panela Quente — Sistema de Gerenciamento de Restaurante
 
-Sistema web de gerenciamento para restaurante, desenvolvido para integrar o atendimento ao cliente, gerenciamento de pedidos, controle de estoque e administração de produtos e funcionários.
+## Sobre o projeto
 
-## 📌 Sobre o projeto
+O **Panela Quente** é um sistema web desenvolvido para auxiliar no gerenciamento das atividades de um restaurante, reunindo funcionalidades administrativas e operacionais em uma única plataforma.
 
-O **Panela Quente** é um sistema web desenvolvido com o objetivo de facilitar a administração e o funcionamento de um restaurante, reunindo funcionalidades de atendimento, gerenciamento de produtos, controle de estoque e organização de pedidos em uma única plataforma.
+O projeto busca facilitar a organização de informações, o gerenciamento de produtos, pedidos, estoque, fornecedores e funcionários, além de oferecer diferentes níveis de acesso conforme as responsabilidades dos usuários.
 
-O sistema possui diferentes perfis de acesso, permitindo que clientes, garçons e gerentes utilizem funcionalidades específicas de acordo com suas responsabilidades.
+O sistema foi desenvolvido como parte de um projeto acadêmico, com o objetivo de aplicar conhecimentos de programação web, banco de dados, organização de sistemas e integração de APIs.
 
-## 🚀 Funcionalidades
+## Funcionalidades
 
-### 👤 Clientes
-- Cadastro de clientes.
-- Consulta de CEP por meio da API ViaCEP.
-- Visualização do cardápio.
-- Montagem e finalização de pedidos.
-- Aplicação de desconto em pedidos com 7 ou mais itens.
-- Consulta de pedidos realizados.
+### Autenticação e controle de acesso
+- Tela de login para acesso ao sistema.
+- Controle de sessões dos usuários.
+- Encerramento de sessão (logout).
+- Diferenciação de permissões conforme o perfil de acesso.
+- Cadastro de novos usuários com perfil padrão de garçom.
 
-### 🍽️ Pedidos
-- Registro e gerenciamento de pedidos.
-- Armazenamento dos produtos, quantidades e valores.
-- Cálculo de valores e descontos.
-- Geração de comprovante interno do pedido.
+### Gerenciamento de produtos
+- Cadastro e edição de produtos.
+- Consulta dos produtos cadastrados.
+- Organização de produtos por categorias.
+- Gerenciamento das informações dos produtos.
 
-### 📦 Controle de estoque
-- Registro de entradas de mercadorias.
-- Controle de movimentações de estoque.
-- Consulta de movimentações.
-- Acompanhamento da quantidade de produtos.
-- Consulta de estoque e alertas.
+### Gerenciamento de pedidos
+- Registro e acompanhamento de pedidos.
+- Associação dos produtos aos pedidos.
+- Armazenamento das informações e dos valores dos pedidos.
+- Organização dos pedidos realizados.
 
-### 🛠️ Gerenciamento
-- Gerenciamento de produtos e suas variações.
-- Gerenciamento de categorias.
-- Gerenciamento de fornecedores.
-- Gerenciamento de funcionários e cargos.
+### Controle de estoque
+- Registro e acompanhamento de movimentações.
+- Controle das entradas de mercadorias.
+- Consulta das informações relacionadas ao estoque.
 
-## 👥 Perfis de acesso
+### Gerenciamento de fornecedores
+- Cadastro e edição de fornecedores.
+- Registro de CPF, nome, produtos fornecidos e informações de recebimento.
+- Cadastro de endereço por meio do CEP.
+- Consulta automática de endereço utilizando a API ViaCEP.
+- Gerenciamento dos fornecedores cadastrados.
 
-| Perfil | Funcionalidades |
+### Gerenciamento de funcionários
+- Cadastro e edição de funcionários.
+- Registro de CPF, nome, cargo e localidade.
+- Definição de horários de expediente.
+- Gerenciamento de cargos.
+- Consulta automática de endereço utilizando a API ViaCEP.
+
+## Integração com a API ViaCEP
+
+O sistema utiliza a API pública **ViaCEP** para facilitar o preenchimento dos endereços nos formulários de fornecedores e funcionários.
+
+Ao digitar um CEP de oito números no campo **Lugar**, o sistema realiza uma consulta à API e substitui o CEP pelo endereço retornado, incluindo, quando disponíveis:
+
+- Logradouro;
+- Bairro;
+- Município;
+- Estado (UF).
+
+A integração é realizada por JavaScript, por meio de requisições à API ViaCEP.
+
+Site oficial: https://viacep.com.br/
+
+## Tecnologias utilizadas
+
+| Tecnologia | Utilização |
 |---|---|
-| Cliente | Cadastro, consulta do cardápio, realização de pedidos e consulta de pedidos anteriores. |
-| Garçom | Acesso ao sistema, registro de pedidos e funcionalidades operacionais. |
-| Gerente | Gerenciamento de produtos, categorias, fornecedores, funcionários, cargos e operações administrativas. |
+| PHP | Lógica de funcionamento e processamento do sistema. |
+| MySQL | Armazenamento e gerenciamento dos dados. |
+| HTML5 | Estrutura das páginas. |
+| CSS3 | Estilização e organização visual. |
+| JavaScript | Interatividade e funcionalidades dinâmicas. |
+| ViaCEP API | Consulta automática de endereços por CEP. |
 
-## 💻 Tecnologias utilizadas
+## Estrutura do projeto
 
-- **PHP** — desenvolvimento da lógica e funcionalidades do sistema.
-- **MySQL** — armazenamento e gerenciamento dos dados.
-- **HTML5** — estruturação das páginas.
-- **CSS3** — estilização e layout.
-- **JavaScript** — funcionalidades interativas.
-- **ViaCEP API** — consulta e preenchimento de informações de endereço a partir do CEP.
+O sistema utiliza uma organização baseada na separação de responsabilidades entre as partes da aplicação:
 
-## 🗄️ Banco de dados
+- **config/** — configurações gerais, incluindo a conexão com o banco de dados.
+- **controllers/** — processamento das ações e comunicação entre as páginas e os modelos.
+- **models/** — operações e consultas relacionadas ao banco de dados.
+- **views/** — páginas e interfaces apresentadas aos usuários.
+- **public/** — arquivos públicos, como folhas de estilo, scripts JavaScript e imagens.
+- **index.php** — ponto de entrada e direcionamento das funcionalidades da aplicação.
 
-O banco de dados utilizado no projeto possui tabelas destinadas ao armazenamento e gerenciamento de:
+## Banco de dados
 
-- Usuários;
-- Produtos;
-- Variações de produtos;
-- Categorias;
-- Pedidos;
-- Entradas e movimentações de mercadorias;
-- Fornecedores;
-- Funcionários;
-- Cargos.
+O projeto utiliza o MySQL para armazenar as informações necessárias ao funcionamento do sistema.
 
-## ⚙️ Instalação e configuração
+O banco de dados reúne informações relacionadas aos usuários, produtos, categorias, pedidos, estoque, fornecedores, funcionários e cargos.
 
-1. Faça o download ou clone este repositório.
-2. Configure um servidor compatível com PHP e MySQL.
-3. Importe o arquivo SQL do projeto para o banco de dados.
-4. Configure as credenciais de conexão com o banco de dados no arquivo correspondente do projeto.
-5. Disponibilize os arquivos na pasta pública do servidor.
-6. Acesse o sistema pelo navegador.
+A comunicação entre o sistema e o banco de dados é realizada por meio de PHP e PDO.
 
-## 🌐 APIs utilizadas
+## Instalação e configuração
 
-### ViaCEP
-Utilizada para consultar informações de endereço a partir do CEP informado, facilitando o preenchimento de formulários.
+Para executar o projeto em um ambiente local, siga os passos:
 
-Site: https://viacep.com.br/
+1. Baixe ou clone este repositório.
+2. Instale e configure um ambiente de servidor com suporte a PHP e MySQL, como XAMPP.
+3. Inicie o servidor Apache e o MySQL.
+4. Crie o banco de dados que será utilizado pelo sistema.
+5. Importe o arquivo `.sql` disponibilizado no projeto.
+6. Configure os dados de conexão com o banco de dados no arquivo `config/db.php`.
+7. Coloque os arquivos do projeto no diretório público do servidor.
+8. Acesse o sistema pelo navegador utilizando o endereço local correspondente.
 
-## 📚 Projeto acadêmico
+### Configuração do banco de dados
 
-Este projeto foi desenvolvido como parte de um trabalho acadêmico, com o propósito de aplicar conhecimentos de desenvolvimento web, banco de dados, organização de sistemas e integração de APIs.
+Confira se as informações de conexão no arquivo `config/db.php` correspondem às configurações do seu ambiente:
+
+- Host do banco de dados;
+- Nome do banco de dados;
+- Usuário;
+- Senha.
+
+Em ambientes de hospedagem, utilize os dados de conexão fornecidos pelo serviço de hospedagem.
+
+## Hospedagem
+
+O projeto também pode ser disponibilizado em uma hospedagem com suporte a PHP e MySQL, desde que os arquivos estejam organizados corretamente e as configurações de conexão com o banco de dados sejam ajustadas para o ambiente utilizado.
+
+## Objetivo acadêmico
+
+O desenvolvimento do Panela Quente permitiu colocar em prática conceitos de desenvolvimento web, programação em PHP, integração com banco de dados MySQL, criação de interfaces com HTML e CSS, utilização de JavaScript e consumo de APIs externas.
+
+O projeto foi elaborado com foco na organização e no gerenciamento das atividades de um restaurante, reunindo diferentes funcionalidades em uma aplicação web.
 
 ---
 
-**Panela Quente — Sistema de gerenciamento de restaurante.**
+**Panela Quente — Sistema Web de Gerenciamento de Restaurante.**
