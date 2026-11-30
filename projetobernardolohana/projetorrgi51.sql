@@ -1,141 +1,220 @@
--- ============================================================
--- Panela Quente — projetorrgi51_adaptado.sql
--- Baseado no dump real que você enviou (projetorrgi51.sql),
--- CORRIGIDO + COMPLETADO + com as mudanças desta sessão aplicadas.
--- ============================================================
+-- phpMyAdmin SQL Dump
+-- version 4.9.0.1
+-- https://www.phpmyadmin.net/
 --
--- ⚠️ LEIA ISTO ANTES DE RODAR — achei problemas no arquivo original
--- que não têm nada a ver com o que eu mudei; provavelmente a
--- exportação do phpMyAdmin não pegou tudo.
---
--- 1) BUG DE SINTAXE (o arquivo original nem importa por causa disso):
---    `perfil` enum('gerente','garçom',) — vírgula sobrando antes do
---    fechamento. Corrigido, e adicionei 'cliente' como valor válido
---    (sem isso, todo autocadastro do site ia falhar silenciosamente,
---    porque o app grava perfil='cliente' e esse valor nem existia
---    na lista do enum).
---
--- 2) BUG DE CÓDIGO que eu também já corrigi no PHP desta sessão:
---    seus usuários reais estão salvos com perfil = 'garçom' (com
---    cedilha), mas meu código (helpers/acl.php e os controllers de
---    produto/venda) estava comparando com 'garcom' sem cedilha —
---    ou seja, nenhum garçom de verdade conseguiria entrar em Estoque
---    nem Pedidos. Já troquei as 8 ocorrências no projeto pra
---    'garçom' com cedilha, batendo com o que está no seu banco.
---
--- 3) TRÊS TABELAS REFERENCIADAS MAS QUE NÃO ESTAVAM NO ARQUIVO:
---    `variacao`, `fornecedor` e `cliente` são usadas em chaves
---    estrangeiras e índices (ex.: fk_variacao_produto, fk_entrada_fornecedor,
---    fk_venda_cliente) mas nunca aparecem com CREATE TABLE — o mais
---    provável é que a exportação do phpMyAdmin esqueceu de marcar
---    essas 3 tabelas. Eu RECONSTRUÍ a estrutura mínima de cada uma
---    usando só o que dava pra confirmar pelas referências existentes
---    (colunas que aparecem em índice/FK). Estão marcadas abaixo com
---    "RECONSTRUÍDA" — se a tabela real tiver mais colunas que isso
---    no seu banco, me manda o CREATE TABLE dela que eu ajusto.
---
--- 4) COLUNAS FALTANDO em tabelas que existiam (usadas em índice/FK
---    mas nunca declaradas na CREATE TABLE): `entrada_item.variacao_id`,
---    `entrada_mercadoria.fornecedor_id`, `estoque.variacao_id`,
---    `movimento_estoque.variacao_id`. Adicionei as 4.
---
--- 5) PROVÁVEL ERRO DE DIGITAÇÃO: a constraint fk_venda_item_variacao
---    original referenciava `venda_item.id` (a própria chave primária)
---    em vez de `venda_item.variacao_id` — do jeito que estava, não
---    fazia sentido (e o índice idx_venda_item_variacao já existia em
---    cima de variacao_id, então é claramente isso que era pra ser).
---    Corrigido.
---
--- 6) ARQUITETURA DIVERGENTE — isto eu NÃO resolvi sozinho, preciso
---    da sua decisão:
---    Seu banco real já tinha um desenho de estoque bem mais
---    elaborado do que o que eu fui construindo nas sessões: preço e
---    quantidade ficam por VARIAÇÃO do produto (tabela `variacao` +
---    `estoque` por variacao_id + `movimento_estoque` como
---    auditoria + `entrada_mercadoria`/`entrada_item` pra recebimento
---    de mercadoria). Só que meu código PHP (views/produto_form.php,
---    controllers/produtocontroller.php) NUNCA usa essas tabelas —
---    ele lê e grava preço/estoque direto em `produto.preco` e
---    `produto.estoque_qtd`, que foram colunas que eu adicionei sem
---    saber que esse desenho por variação já existia.
---    Da mesma forma, `views/vendas.php` grava pedidos numa tabela
---    `pedido` simples que eu criei — e não nas tabelas `venda` +
---    `venda_item` que já existiam no seu banco com essa exata
---    finalidade (cabeçalho do pedido + itens).
---    Ou seja: hoje convivem DOIS sistemas de estoque e DOIS sistemas
---    de pedido no mesmo banco, sem se falar. Este arquivo mantém os
---    dois de pé (nada quebra, nada se perde), mas isso não deveria
---    ficar assim — em algum momento um dos dois lados vai precisar
---    ser adaptado pro outro. Me avisa qual caminho você quer:
---      (a) jogar fora o desenho por variação e ficar só com
---          produto.preco/estoque_qtd + tabela pedido (mais simples,
---          é o que já está funcionando hoje), ou
---      (b) eu reescrevo produto_form.php/produtocontroller.php/
---          vendas.php pra usar de verdade variacao/estoque/
---          movimento_estoque/venda/venda_item (mais parecido com o
---          que você já tinha desenhado, mais trabalho de código).
--- ============================================================
+-- Host: sql112.infinityfree.com
+-- Tempo de geração: 30/11/2026 às 11:51
+-- Versão do servidor: 11.4.14-MariaDB
+-- Versão do PHP: 7.2.22
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET AUTOCOMMIT = 0;
 START TRANSACTION;
 SET time_zone = "+00:00";
-SET NAMES utf8mb4;
 
-CREATE DATABASE IF NOT EXISTS projetorrgi51 CHARACTER SET utf8mb4;
-USE projetorrgi51;
 
--- ------------------------------------------------------------
--- categoria1  (igual ao seu dump original, com seus dados reais)
--- ------------------------------------------------------------
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Banco de dados: `if0_43312158_projetorrgi51`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `cargo`
+--
+
+CREATE TABLE `cargo` (
+  `id` int(11) NOT NULL,
+  `nome` varchar(60) NOT NULL,
+  `ativo` tinyint(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Despejando dados para a tabela `cargo`
+--
+
+INSERT INTO `cargo` (`id`, `nome`, `ativo`) VALUES
+(1, 'Garçom', 1),
+(2, 'Cliente', 1),
+(3, 'Degustador dos Produtos', 1),
+(4, 'Recepcionista', 1),
+(5, 'Chefe de Cozinha', 1),
+(6, 'Chefe de Garçòn', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `categoria1`
+--
+
 CREATE TABLE `categoria1` (
   `id` int(11) NOT NULL,
   `nome` varchar(100) NOT NULL,
   `ativo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Despejando dados para a tabela `categoria1`
+--
+
 INSERT INTO `categoria1` (`id`, `nome`, `ativo`) VALUES
 (1, 'Comidas', 1),
 (2, 'Bebidas', 1),
 (3, 'Sobremesas', 1);
 
--- ------------------------------------------------------------
--- fornecedor  (RECONSTRUÍDA — não existia no arquivo, mas era
--- referenciada por entrada_mercadoria.fornecedor_id. Estrutura vem
--- do módulo de Fornecedores que criei nesta sessão; supre as duas
--- necessidades ao mesmo tempo. Não confundir com o perfil de
--- usuário "garçom" — são conceitos diferentes.)
--- ------------------------------------------------------------
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `entrada_mercadoria`
+--
+
+CREATE TABLE `entrada_mercadoria` (
+  `id` int(11) NOT NULL,
+  `tipo` enum('entrada','venda') NOT NULL DEFAULT 'entrada',
+  `produto_id` int(11) DEFAULT NULL,
+  `produto_nome` varchar(100) DEFAULT NULL,
+  `fornecedor_id` int(11) DEFAULT NULL,
+  `pedido_id` int(11) DEFAULT NULL,
+  `usuario_id` int(11) DEFAULT NULL,
+  `quantidade` int(11) NOT NULL DEFAULT 0,
+  `valor_unitario` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `estoque_antes` int(11) DEFAULT NULL,
+  `estoque_depois` int(11) DEFAULT NULL,
+  `data` date NOT NULL,
+  `status` enum('rascunho','confirmado') NOT NULL DEFAULT 'rascunho',
+  `valor_total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Despejando dados para a tabela `entrada_mercadoria`
+--
+
+INSERT INTO `entrada_mercadoria` (`id`, `tipo`, `produto_id`, `produto_nome`, `fornecedor_id`, `pedido_id`, `usuario_id`, `quantidade`, `valor_unitario`, `estoque_antes`, `estoque_depois`, `data`, `status`, `valor_total`, `criado_em`) VALUES
+(1, 'entrada', 18, 'Tofu Picante', 8, NULL, NULL, 13, '10.00', 148, 161, '2026-11-16', 'confirmado', '130.00', '2026-11-16 12:08:04'),
+(2, 'venda', 9, 'Guaracamp', NULL, 1, 13, 1, '50.01', 1000, 999, '2026-11-16', 'confirmado', '50.01', '2026-11-16 12:12:01'),
+(3, 'venda', 18, 'Tofu Picante', NULL, 2, 13, 1, '10.00', 161, 160, '2026-11-16', 'confirmado', '10.00', '2026-11-16 12:12:01'),
+(4, 'venda', 6, 'Hámburguer Artesanal', NULL, 3, 13, 1, '24.50', 100, 99, '2026-11-16', 'confirmado', '24.50', '2026-11-16 12:12:01'),
+(5, 'venda', 14, 'Brigadeirinhos', NULL, 4, 13, 1, '0.50', 1000, 999, '2026-11-16', 'confirmado', '0.50', '2026-11-16 12:12:01'),
+(6, 'venda', 9, 'Guaracamp', NULL, 5, NULL, 9, '50.01', 999, 990, '2026-11-16', 'confirmado', '450.09', '2026-11-16 13:28:59'),
+(7, 'venda', 9, 'Guaracamp', NULL, 6, NULL, 37, '50.01', 990, 953, '2026-11-16', 'confirmado', '1850.37', '2026-11-16 13:42:04'),
+(8, 'venda', 19, 'Sorvete em copo(300ml)', NULL, 7, NULL, 2, '7.80', 385, 383, '2026-11-16', 'confirmado', '15.60', '2026-11-16 13:42:04'),
+(9, 'venda', 3, 'Coca Cola', NULL, 8, NULL, 2, '0.01', 2, 0, '2026-11-16', 'confirmado', '0.02', '2026-11-16 13:42:04'),
+(10, 'venda', 18, 'Tofu Picante', NULL, 9, NULL, 24, '10.00', 160, 136, '2026-11-16', 'confirmado', '240.00', '2026-11-16 13:42:04'),
+(11, 'venda', 7, 'Churrasco no Espeto', NULL, 10, NULL, 25, '25.00', 100, 75, '2026-11-16', 'confirmado', '625.00', '2026-11-16 13:42:04'),
+(12, 'venda', 1, 'Frango com Quiabo', NULL, 11, NULL, 1, '30.00', 100, 99, '2026-11-16', 'confirmado', '30.00', '2026-11-16 13:42:04');
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `fornecedor`
+--
+
 CREATE TABLE `fornecedor` (
   `id` int(11) NOT NULL,
-  `nome` varchar(150) NOT NULL,
+  `nome` varchar(120) NOT NULL,
   `cpf` varchar(20) DEFAULT NULL,
   `lugar` varchar(150) DEFAULT NULL,
-  `produtos` varchar(255) DEFAULT NULL,
-  `logo` varchar(255) DEFAULT NULL,
+  `produtos` text DEFAULT NULL,
   `data_recebimento` date DEFAULT NULL,
   `hora_recebimento` time DEFAULT NULL,
   `ativo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- ------------------------------------------------------------
--- cliente  (RECONSTRUÍDA — não existia no arquivo, mas era
--- referenciada por venda.cliente_id. Estrutura mínima: só o que dá
--- pra confirmar que existe — pode ter mais colunas no seu banco.)
--- ------------------------------------------------------------
-CREATE TABLE `cliente` (
+--
+-- Despejando dados para a tabela `fornecedor`
+--
+
+INSERT INTO `fornecedor` (`id`, `nome`, `cpf`, `lugar`, `produtos`, `data_recebimento`, `hora_recebimento`, `ativo`) VALUES
+(1, 'Jussçãra', '40028922', 'Horti-Fruti da Dona Florenza', 'Frutas', '2026-09-28', '14:12:24', 1),
+(2, 'Percí', '10020058025', 'São Paulo', 'Fruta', '2026-09-28', '15:18:30', 1),
+(3, 'Mao Mao', '2156213562365', 'China', 'Tempero', '2026-09-28', '15:00:13', 1),
+(4, 'Vaneloip', '5522162522352', 'Groelândia', 'Doces', '2026-09-28', '15:04:31', 1),
+(6, 'Julinha', '17428727459', 'México', 'Bolo', '2026-09-28', '15:15:54', 1),
+(7, 'Forma de Vida Suprema', '719.852.001-42', 'Espaço(Chaos)', 'Carne(Variada)', '2026-09-28', '15:24:01', 1),
+(8, 'Ogden Ortiz', '570.214.715-64', 'Ogden\'s Retreat', 'Tofu Picante', '2026-10-05', '16:46:52', 1),
+(9, 'Twinkle Slime', NULL, 'Apenas no Natal', 'Musica', '2026-10-05', '16:51:00', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `funcionario`
+--
+
+CREATE TABLE `funcionario` (
   `id` int(11) NOT NULL,
-  `nome` varchar(150) NOT NULL,
-  `telefone` varchar(30) DEFAULT NULL,
-  `email` varchar(150) DEFAULT NULL,
+  `nome` varchar(120) NOT NULL,
+  `cpf` varchar(20) DEFAULT NULL,
+  `lugar` varchar(150) DEFAULT NULL,
+  `cargo_id` int(11) DEFAULT NULL,
+  `hora_inicio` time DEFAULT NULL,
+  `hora_fim` time DEFAULT NULL,
   `ativo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- ------------------------------------------------------------
--- produto  (igual ao seu dump original, com seus 14 produtos reais,
--- + as colunas que esta sessão adicionou: variacao, preco,
--- estoque_qtd, fornecedor_id — ver nota 6 acima sobre elas
--- coexistirem com a tabela `variacao` abaixo)
--- ------------------------------------------------------------
+--
+-- Despejando dados para a tabela `funcionario`
+--
+
+INSERT INTO `funcionario` (`id`, `nome`, `cpf`, `lugar`, `cargo_id`, `hora_inicio`, `hora_fim`, `ativo`) VALUES
+(1, 'Lohana', '158795698', 'roblox', 1, '11:30:00', '13:30:00', 1),
+(2, 'anna', '46487576965', 'piaui', 3, '12:00:00', '13:00:00', 1),
+(3, 'Mimi', '14545454', 'MG- BH', 4, '14:00:00', '17:30:00', 1),
+(4, 'bernadete', '40028922', 'Lugar Nenhum', 5, '11:00:00', '21:30:00', 1),
+(5, 'dudinea', '548775454875', 'Mato Fino', 2, NULL, NULL, 1),
+(6, 'Jaozin', '65887878', 'lasgoa de março', 2, NULL, NULL, 1),
+(7, 'camilliki', '55888687.6', 'serrottto', 6, '11:20:00', '15:00:00', 1);
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `pedido`
+--
+
+CREATE TABLE `pedido` (
+  `id` int(11) NOT NULL,
+  `produto_id` int(11) DEFAULT NULL,
+  `produto_nome` varchar(255) NOT NULL,
+  `variacao` varchar(120) DEFAULT NULL,
+  `usuario_id` int(11) DEFAULT NULL,
+  `quantidade` int(11) NOT NULL DEFAULT 1,
+  `preco_unitario` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `valor_total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `desconto` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `data_pedido` datetime NOT NULL,
+  `hora_recebimento` time DEFAULT NULL,
+  `nota_fiscal` varchar(60) DEFAULT NULL,
+  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Despejando dados para a tabela `pedido`
+--
+
+INSERT INTO `pedido` (`id`, `produto_id`, `produto_nome`, `variacao`, `usuario_id`, `quantidade`, `preco_unitario`, `valor_total`, `desconto`, `data_pedido`, `hora_recebimento`, `nota_fiscal`, `criado_em`) VALUES
+(1, 9, 'Guaracamp', NULL, 13, 1, '50.01', '50.01', '0.00', '2026-11-16 13:12:01', NULL, 'NF-2026-000001', '2026-11-16 12:12:01'),
+(2, 18, 'Tofu Picante', NULL, 13, 1, '10.00', '10.00', '0.00', '2026-11-16 13:12:01', NULL, 'NF-2026-000001', '2026-11-16 12:12:01'),
+(3, 6, 'Hámburguer Artesanal', NULL, 13, 1, '24.50', '24.50', '0.00', '2026-11-16 13:12:01', NULL, 'NF-2026-000001', '2026-11-16 12:12:01'),
+(4, 14, 'Brigadeirinhos', NULL, 13, 1, '0.50', '0.50', '0.00', '2026-11-16 13:12:01', NULL, 'NF-2026-000001', '2026-11-16 12:12:01'),
+(5, 9, 'Guaracamp', NULL, NULL, 9, '50.01', '450.09', '0.00', '2026-11-16 14:28:00', NULL, 'NF-2026-000005', '2026-11-16 13:28:59'),
+(6, 9, 'Guaracamp', NULL, NULL, 37, '50.01', '1850.37', '185.04', '2026-11-16 14:42:00', NULL, 'NF-2026-000006', '2026-11-16 13:42:04'),
+(7, 19, 'Sorvete em copo(300ml)', NULL, NULL, 2, '7.80', '15.60', '1.56', '2026-11-16 14:42:00', NULL, 'NF-2026-000006', '2026-11-16 13:42:04'),
+(8, 3, 'Coca Cola', NULL, NULL, 2, '0.01', '0.02', '0.00', '2026-11-16 14:42:00', NULL, 'NF-2026-000006', '2026-11-16 13:42:04'),
+(9, 18, 'Tofu Picante', NULL, NULL, 24, '10.00', '240.00', '24.00', '2026-11-16 14:42:00', NULL, 'NF-2026-000006', '2026-11-16 13:42:04'),
+(10, 7, 'Churrasco no Espeto', NULL, NULL, 25, '25.00', '625.00', '62.50', '2026-11-16 14:42:00', NULL, 'NF-2026-000006', '2026-11-16 13:42:04'),
+(11, 1, 'Frango com Quiabo', NULL, NULL, 1, '30.00', '30.00', '3.00', '2026-11-16 14:42:00', NULL, 'NF-2026-000006', '2026-11-16 13:42:04');
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `produto`
+--
+
 CREATE TABLE `produto` (
   `id` int(11) NOT NULL,
   `categoria_id` int(11) NOT NULL,
@@ -148,251 +227,241 @@ CREATE TABLE `produto` (
   `ativo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `produto` (`id`, `categoria_id`, `nome`, `descricao`, `ativo`) VALUES
-(1, 1, 'Frango com Quiabo', 'Arroz, Frango, Quiabo, Feijão Tropeiro, Angu', 1),
-(2, 1, 'Frango a milanesa', 'Arroz, Frango empanado, Feijão Preto, Farofa, Salada, Macarrão, Batata Frita', 1),
-(3, 2, 'Coca Cola', 'Coca Cola.', 1),
-(4, 2, 'Água', 'Água sem gás.', 1),
-(5, 2, 'Água', 'Água com gás.', 1),
-(6, 1, 'Hámburguer Artesanal', 'Pão, Carne, Queijo, Alface, Tomate, Ketchup.', 1),
-(7, 1, 'Churrasco no Espeto', 'Coração, Carne(Picanha) e Linguiça no espeto + Arroz com farofa e Molho á Campanha em pote separado.', 1),
-(8, 2, 'Guaraná', 'Guaraná Antártica.', 1),
-(9, 2, 'Guaraná', 'Guaraná Natural: Guaracamp.', 1),
-(10, 2, 'Coca Cola', 'Coca Cola sem açucar.', 1),
-(11, 3, 'Bolo de Pote', 'Bolo no Pote Sabor: Chocolate.', 1),
-(12, 3, 'Bolo de Pote', 'Bolo no Pote Sabor: Morango\r\n                                                                                 .', 1),
-(13, 3, 'Bolo de Pote', 'Bolo no Pote Sabor: Maracujá\r\n                                                                                 .', 1),
-(14, 3, 'Brigadeirinhos', 'Brigadeirinhos pequenos. Qtd: 6.', 1);
+--
+-- Despejando dados para a tabela `produto`
+--
 
--- ------------------------------------------------------------
--- variacao  (RECONSTRUÍDA — não existia no arquivo, mas era
--- referenciada por entrada_item, estoque, movimento_estoque e
--- venda_item. Estrutura mínima inferida: precisa de produto_id
--- [confirmado pelo índice fk_variacao_produto] e nome + preço pra
--- fazer sentido como "variação vendável" de um produto.)
--- ------------------------------------------------------------
-CREATE TABLE `variacao` (
+INSERT INTO `produto` (`id`, `categoria_id`, `nome`, `descricao`, `variacao`, `preco`, `estoque_qtd`, `fornecedor_id`, `ativo`) VALUES
+(1, 1, 'Frango com Quiabo', 'Arroz, Frango, Quiabo, Feijão Tropeiro, Angu', 'Tamanho', '30.00', 99, 7, 1),
+(2, 1, 'Frango a milanesa', 'Arroz, Frango empanado, Feijão Preto, Farofa, Salada, Macarrão, Batata Frita', 'Tamanho', '24.50', 200, 7, 1),
+(3, 2, 'Coca Cola', 'Coca Cola.', 'Tamanho/Tipos', '0.01', 0, NULL, 1),
+(4, 2, 'Água', 'Água sem gás.', 'Água com gás/Água sem gás/Tamanho', '6.00', 200, NULL, 1),
+(6, 1, 'Hámburguer Artesanal', 'Pão, Carne, Queijo, Alface, Tomate, Ketchup.', 'Ingredientes', '24.50', 99, 7, 1),
+(7, 1, 'Churrasco no Espeto', 'Coração, Carne(Picanha) e Linguiça no espeto + Arroz com farofa e Molho á Campanha em pote separado.', 'Tipo/Tamanho', '25.00', 75, 7, 1),
+(8, 2, 'Guaraná', 'Guaraná Antártica.', 'Tamanho', '8.50', 1500, NULL, 1),
+(9, 2, 'Guaracamp', 'Guaraná Natural: Guaracamp.', 'Sabores', '50.01', 953, NULL, 1),
+(11, 3, 'Bolo de Pote', 'Bolo no Pote Sabor: Chocolate.', 'Tamanho/Com Recheio/Sem Recheio', '13.50', 300, 6, 1),
+(13, 3, 'Bolo de Pote', 'Bolo no Pote Sabor: Maracujá\r\n                                                                                 .', 'Com recheio/Sem recheio', '3.50', 300, 6, 1),
+(14, 3, 'Brigadeirinhos', 'Brigadeirinhos pequenos. Qtd: 6.', NULL, '0.50', 999, 4, 1),
+(17, 3, 'Bolo de Pote', 'Bolo de Pote sabor Morango', 'Tamanho/Com Recheio/Sem Recheio', '3.50', 300, 6, 1),
+(18, 1, 'Tofu Picante', 'Nunca terminará de te encher!', NULL, '10.00', 136, 8, 1),
+(19, 3, 'Sorvete em copo(300ml)', 'Sorvete de morango em copo', NULL, '7.80', 383, 4, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `produto_variacao`
+--
+
+CREATE TABLE `produto_variacao` (
   `id` int(11) NOT NULL,
   `produto_id` int(11) NOT NULL,
-  `nome` varchar(100) NOT NULL,
+  `nome` varchar(60) NOT NULL,
   `preco` decimal(10,2) NOT NULL DEFAULT 0.00,
   `ativo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- ------------------------------------------------------------
--- estoque  (igual ao original + coluna variacao_id, que faltava)
--- ------------------------------------------------------------
-CREATE TABLE `estoque` (
-  `id` int(11) NOT NULL,
-  `variacao_id` int(11) NOT NULL,
-  `quantidade` int(11) NOT NULL DEFAULT 0,
-  `minimo` int(11) NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+--
+-- Despejando dados para a tabela `produto_variacao`
+--
 
--- ------------------------------------------------------------
--- movimento_estoque  (igual ao original + coluna variacao_id)
--- ------------------------------------------------------------
-CREATE TABLE `movimento_estoque` (
-  `id` int(11) NOT NULL,
-  `variacao_id` int(11) NOT NULL,
-  `tipo` enum('entrada','venda') NOT NULL,
-  `quantidade` int(11) NOT NULL,
-  `origem` enum('entrada','saida') NOT NULL,
-  `origem_id` int(11) NOT NULL,
-  `data` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+INSERT INTO `produto_variacao` (`id`, `produto_id`, `nome`, `preco`, `ativo`) VALUES
+(1, 18, 'Tamanho G', '13.00', 1);
 
--- ------------------------------------------------------------
--- entrada_mercadoria  (igual ao original + coluna fornecedor_id)
--- ------------------------------------------------------------
-CREATE TABLE `entrada_mercadoria` (
-  `id` int(11) NOT NULL,
-  `fornecedor_id` int(11) DEFAULT NULL,
-  `data` date NOT NULL,
-  `status` enum('rascunho','confirmado') NOT NULL DEFAULT 'rascunho',
-  `valor_total` decimal(10,2) NOT NULL DEFAULT 0.00
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+-- --------------------------------------------------------
 
--- ------------------------------------------------------------
--- entrada_item  (igual ao original + coluna variacao_id)
--- ------------------------------------------------------------
-CREATE TABLE `entrada_item` (
-  `id` int(11) NOT NULL,
-  `entrada_id` int(11) NOT NULL,
-  `variacao_id` int(11) NOT NULL,
-  `quantidade` int(11) NOT NULL,
-  `custo_unitario` decimal(10,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+--
+-- Estrutura para tabela `usuario`
+--
 
--- ------------------------------------------------------------
--- pedido  (NOVA desta sessão — histórico simples usado hoje por
--- views/vendas.php. Ver nota 6 acima sobre a sobreposição com
--- venda/venda_item.)
--- ------------------------------------------------------------
-CREATE TABLE `pedido` (
-  `id` int(11) NOT NULL,
-  `produto_id` int(11) DEFAULT NULL,
-  `produto_nome` varchar(255) NOT NULL,
-  `quantidade` int(11) NOT NULL DEFAULT 1,
-  `data_pedido` datetime NOT NULL,
-  `hora_recebimento` time DEFAULT NULL,
-  `nota_fiscal` varchar(60) DEFAULT NULL,
-  `criado_em` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- ------------------------------------------------------------
--- usuario  (igual ao original, com seus 6 usuários reais — só o
--- enum corrigido: sem a vírgula sobrando, e com 'cliente' incluído)
--- ------------------------------------------------------------
 CREATE TABLE `usuario` (
   `id` int(11) NOT NULL,
   `nome` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
   `senha` varchar(255) NOT NULL,
-  `perfil` enum('cliente','garçom','gerente') NOT NULL,
+  `perfil` enum('gerente','garçom','cliente') NOT NULL,
   `ativo` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Despejando dados para a tabela `usuario`
+--
+
 INSERT INTO `usuario` (`id`, `nome`, `email`, `senha`, `perfil`, `ativo`) VALUES
-(1, 'Admin', 'admin@restaurante.com', '$2y$10$vy99TRldnH7xIy6/at451eBFtrWONTnEup3KRKxP9LNBrWS/WnuLm', 'gerente', 1),
-(2, 'Chefe Mario', 'chefe@comida.com', '$2y$10$V7a54RYRJUUjJrciW9KEa.b120fv4NRTXj1KN0FiPpjH2m2zoQisu', 'gerente', 1),
-(3, 'cleitin', 'pcmedio9@3dcolegios.com', '$2y$10$ltpTrG3AlO6haZXCLMdVG.tUYQt1JhoHi.8R2cBPxoj9iaKl6yDQW', 'garçom', 1),
-(4, 'john cena', 'john.cena@gmail.com', '$2y$10$IDstDwfS/Xu626Yobo7vbuxyHErEfg..nL8LALZkvieCj6WIwuzBS', 'garçom', 1),
-(8, 'Joh Pork', 'pcmedio09@gmail.com', '$2y$10$qMdJ8z1370CcCWZWvbZ3DORdQGTJKAxX7qonh5wsy8i0Jd4Uqj0k2', 'garçom', 1),
-(9, 'ASD', 'pcmedio19@gmail.com', '$2y$10$MQLzReBfNTkUqlWL8.H7M.6h9lk7BWvqaKjC0fpxMy76k6EsAEHQO', 'garçom', 1),
-(10, 'assd', 'pcmedio199@gmail.com', '$2y$10$Y7YlrRE7rP0CXOsQgTT0nOPrlYdXO1HHa5hzB4Vy0Jc3bFeG5IKri', 'garçom', 1);
+(13, 'Lohana', 'loh@gmail.com', '$2y$10$ZyS6a0TsQu8Is7R02E79Ru41SP1Qd.gGsmi1mp88QpeOj7/8qZ/l6', 'gerente', 1),
+(14, 'Bernardo', 'bernardo.castro@gmail.com', '$2y$12$2CaWcvmRXuOvCjvVHLvWVuRSGDclrhrDJUa3H4288nwwTamK5xbBC', 'gerente', 1);
 
--- ------------------------------------------------------------
--- venda / venda_item  (iguais ao original — sistema de pedido que já
--- existia no seu banco; ver nota 6 acima)
--- ------------------------------------------------------------
-CREATE TABLE `venda` (
-  `id` int(11) NOT NULL,
-  `usuario_id` int(11) NOT NULL,
-  `cliente_id` int(11) DEFAULT NULL,
-  `data` date NOT NULL,
-  `status` enum('aberta','finalizada') NOT NULL DEFAULT 'aberta',
-  `valor_total` decimal(10,2) NOT NULL DEFAULT 0.00
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+--
+-- Índices de tabelas apagadas
+--
 
-CREATE TABLE `venda_item` (
-  `id` int(11) NOT NULL,
-  `venda_id` int(11) NOT NULL,
-  `variacao_id` int(11) NOT NULL,
-  `quantidade` int(11) NOT NULL,
-  `preco_unitatio` decimal(10,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+--
+-- Índices de tabela `cargo`
+--
+ALTER TABLE `cargo`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_cargo_nome` (`nome`);
 
--- ============================================================
--- Índices
--- ============================================================
-ALTER TABLE `categoria1` ADD PRIMARY KEY (`id`);
+--
+-- Índices de tabela `categoria1`
+--
+ALTER TABLE `categoria1`
+  ADD PRIMARY KEY (`id`);
 
-ALTER TABLE `fornecedor` ADD PRIMARY KEY (`id`);
+--
+-- Índices de tabela `entrada_mercadoria`
+--
+ALTER TABLE `entrada_mercadoria`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_entrada_data` (`data`),
+  ADD KEY `idx_entrada_status` (`status`),
+  ADD KEY `fk_mov_produto` (`produto_id`),
+  ADD KEY `fk_mov_fornecedor` (`fornecedor_id`),
+  ADD KEY `fk_mov_pedido` (`pedido_id`),
+  ADD KEY `fk_mov_usuario` (`usuario_id`);
 
-ALTER TABLE `cliente` ADD PRIMARY KEY (`id`);
+--
+-- Índices de tabela `fornecedor`
+--
+ALTER TABLE `fornecedor`
+  ADD PRIMARY KEY (`id`);
 
+--
+-- Índices de tabela `funcionario`
+--
+ALTER TABLE `funcionario`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_funcionario_cargo` (`cargo_id`);
+
+--
+-- Índices de tabela `pedido`
+--
+ALTER TABLE `pedido`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_pedido_data` (`data_pedido`),
+  ADD KEY `fk_pedido_produto` (`produto_id`),
+  ADD KEY `fk_pedido_usuario` (`usuario_id`);
+
+--
+-- Índices de tabela `produto`
+--
 ALTER TABLE `produto`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_produto_categoria` (`categoria_id`),
   ADD KEY `fk_produto_fornecedor` (`fornecedor_id`);
 
-ALTER TABLE `variacao`
+--
+-- Índices de tabela `produto_variacao`
+--
+ALTER TABLE `produto_variacao`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `fk_variacao_produto` (`produto_id`);
+  ADD KEY `idx_variacao_produto` (`produto_id`);
 
-ALTER TABLE `estoque`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `variacao_id` (`variacao_id`);
-
-ALTER TABLE `movimento_estoque`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_mov_variacao` (`variacao_id`),
-  ADD KEY `idx_mov_data` (`data`),
-  ADD KEY `idx_mov_origem` (`origem`,`origem_id`),
-  ADD KEY `idx_mov_tipo` (`tipo`);
-
-ALTER TABLE `entrada_mercadoria`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_entrada_fornecedor` (`fornecedor_id`),
-  ADD KEY `idx_entrada_data` (`data`),
-  ADD KEY `idx_entrada_status` (`status`);
-
-ALTER TABLE `entrada_item`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_entrada_item_entrada` (`entrada_id`),
-  ADD KEY `idx_entrada_item_variacao` (`variacao_id`);
-
-ALTER TABLE `pedido`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_pedido_data` (`data_pedido`),
-  ADD KEY `fk_pedido_produto` (`produto_id`);
-
+--
+-- Índices de tabela `usuario`
+--
 ALTER TABLE `usuario`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
 
-ALTER TABLE `venda`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_venda_usuario` (`usuario_id`),
-  ADD KEY `idx_venda_cliente` (`cliente_id`),
-  ADD KEY `idx_venda_data` (`data`),
-  ADD KEY `idx_venda_status` (`status`);
+--
+-- AUTO_INCREMENT de tabelas apagadas
+--
 
-ALTER TABLE `venda_item`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_venda_item_venda` (`venda_id`),
-  ADD KEY `idx_venda_item_variacao` (`variacao_id`);
+--
+-- AUTO_INCREMENT de tabela `cargo`
+--
+ALTER TABLE `cargo`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
--- ============================================================
--- AUTO_INCREMENT
--- ============================================================
-ALTER TABLE `categoria1` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-ALTER TABLE `fornecedor` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `cliente` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `produto` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
-ALTER TABLE `variacao` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
-ALTER TABLE `estoque` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `movimento_estoque` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `entrada_mercadoria` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `entrada_item` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `pedido` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `usuario` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-ALTER TABLE `venda` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-ALTER TABLE `venda_item` MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+--
+-- AUTO_INCREMENT de tabela `categoria1`
+--
+ALTER TABLE `categoria1`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
--- ============================================================
--- Chaves estrangeiras
--- ============================================================
+--
+-- AUTO_INCREMENT de tabela `entrada_mercadoria`
+--
+ALTER TABLE `entrada_mercadoria`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+
+--
+-- AUTO_INCREMENT de tabela `fornecedor`
+--
+ALTER TABLE `fornecedor`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+
+--
+-- AUTO_INCREMENT de tabela `funcionario`
+--
+ALTER TABLE `funcionario`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT de tabela `pedido`
+--
+ALTER TABLE `pedido`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+
+--
+-- AUTO_INCREMENT de tabela `produto`
+--
+ALTER TABLE `produto`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
+
+--
+-- AUTO_INCREMENT de tabela `produto_variacao`
+--
+ALTER TABLE `produto_variacao`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT de tabela `usuario`
+--
+ALTER TABLE `usuario`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+
+--
+-- Restrições para dumps de tabelas
+--
+
+--
+-- Restrições para tabelas `entrada_mercadoria`
+--
+ALTER TABLE `entrada_mercadoria`
+  ADD CONSTRAINT `fk_mov_fornecedor` FOREIGN KEY (`fornecedor_id`) REFERENCES `fornecedor` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_mov_pedido` FOREIGN KEY (`pedido_id`) REFERENCES `pedido` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_mov_produto` FOREIGN KEY (`produto_id`) REFERENCES `produto` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_mov_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`) ON DELETE SET NULL;
+
+--
+-- Restrições para tabelas `funcionario`
+--
+ALTER TABLE `funcionario`
+  ADD CONSTRAINT `fk_funcionario_cargo` FOREIGN KEY (`cargo_id`) REFERENCES `cargo` (`id`) ON DELETE SET NULL;
+
+--
+-- Restrições para tabelas `pedido`
+--
+ALTER TABLE `pedido`
+  ADD CONSTRAINT `fk_pedido_produto` FOREIGN KEY (`produto_id`) REFERENCES `produto` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `fk_pedido_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`) ON DELETE SET NULL;
+
+--
+-- Restrições para tabelas `produto`
+--
 ALTER TABLE `produto`
   ADD CONSTRAINT `fk_produto_categoria` FOREIGN KEY (`categoria_id`) REFERENCES `categoria1` (`id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_produto_fornecedor` FOREIGN KEY (`fornecedor_id`) REFERENCES `fornecedor` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+  ADD CONSTRAINT `fk_produto_fornecedor` FOREIGN KEY (`fornecedor_id`) REFERENCES `fornecedor` (`id`) ON DELETE SET NULL;
 
-ALTER TABLE `variacao`
-  ADD CONSTRAINT `fk_variacao_produto` FOREIGN KEY (`produto_id`) REFERENCES `produto` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
-ALTER TABLE `estoque`
-  ADD CONSTRAINT `fk_estoque_variacao` FOREIGN KEY (`variacao_id`) REFERENCES `variacao` (`id`) ON UPDATE CASCADE;
-
-ALTER TABLE `movimento_estoque`
-  ADD CONSTRAINT `fk_movimento_variacao` FOREIGN KEY (`variacao_id`) REFERENCES `variacao` (`id`) ON UPDATE CASCADE;
-
-ALTER TABLE `entrada_mercadoria`
-  ADD CONSTRAINT `fk_entrada_fornecedor` FOREIGN KEY (`fornecedor_id`) REFERENCES `fornecedor` (`id`) ON UPDATE CASCADE;
-
-ALTER TABLE `entrada_item`
-  ADD CONSTRAINT `fk_entrada_item_entrada` FOREIGN KEY (`entrada_id`) REFERENCES `entrada_mercadoria` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_entrada_item_variacao` FOREIGN KEY (`variacao_id`) REFERENCES `variacao` (`id`) ON UPDATE CASCADE;
-
-ALTER TABLE `pedido`
-  ADD CONSTRAINT `fk_pedido_produto` FOREIGN KEY (`produto_id`) REFERENCES `produto` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE `venda`
-  ADD CONSTRAINT `fk_venda_cliente` FOREIGN KEY (`cliente_id`) REFERENCES `cliente` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_venda_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuario` (`id`) ON UPDATE CASCADE;
-
-ALTER TABLE `venda_item`
-  ADD CONSTRAINT `fk_venda_item_variacao` FOREIGN KEY (`variacao_id`) REFERENCES `variacao` (`id`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_venda_item_venda` FOREIGN KEY (`venda_id`) REFERENCES `venda` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
+--
+-- Restrições para tabelas `produto_variacao`
+--
+ALTER TABLE `produto_variacao`
+  ADD CONSTRAINT `fk_variacao_produto` FOREIGN KEY (`produto_id`) REFERENCES `produto` (`id`) ON DELETE CASCADE;
 COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
