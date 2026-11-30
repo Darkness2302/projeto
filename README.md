@@ -1,32 +1,93 @@
-# Sistema de Gestão e Pedidos (`projetobernardolohana`)
+# 🍲 Panela Quente
 
-Aplicação web em **PHP** estruturada no padrão **MVC** com controlo de acessos baseado em perfis/cargos (**ACL**), gestão de catálogo com variações de produtos, entradas/movimentações de mercadorias, carrinho de compras, pedidos, vendas e emissão/visualização de nota fiscal, além de scripts SQL para criação e migração da base de dados.
+Sistema web de gerenciamento para restaurante, desenvolvido para integrar o atendimento ao cliente, gerenciamento de pedidos, controle de estoque e administração de produtos e funcionários.
 
-## ✨ Funcionalidades
+## 📌 Sobre o projeto
 
-- **Autenticação e Controlo de Acessos (ACL):** login, registo de utilizadores, gestão de utilizadores/funcionários/cargos e bloqueio de rotas não autorizadas (`acesso_negado.php`).
-- **Gestão de Produtos, Variações e Categorias:** cadastro e edição de produtos, variações de produto, categorias e upload de imagens.
-- **Estoque, Entradas e Movimentações:** registo de entradas de mercadorias, histórico de movimentações e controlo de estoque.
-- **Fornecedores e Dados da Empresa:** gestão de fornecedores (com imagens) e informações da empresa, incluindo consulta de CEP via JavaScript (`cep.js`).
-- **Carrinho, Pedidos, Vendas e Nota Fiscal:** fluxo de carrinho, acompanhamento de pedidos do cliente, registo de vendas e visualização de nota fiscal.
-- **Painel Administrativo (`dashboard.php`):** visão geral operacional do sistema.
+O **Panela Quente** é um sistema web desenvolvido com o objetivo de facilitar a administração e o funcionamento de um restaurante, reunindo funcionalidades de atendimento, gerenciamento de produtos, controle de estoque e organização de pedidos em uma única plataforma.
 
-## 🛠️ Tecnologias utilizadas
+O sistema possui diferentes perfis de acesso, permitindo que clientes, garçons e gerentes utilizem funcionalidades específicas de acordo com suas responsabilidades.
 
-- **Backend:** PHP (`config/db.php`, `controllers/`, `models/`, `helpers/acl.php`, `index.php`)
-- **Base de Dados:** SQL (`Arquivos importantes/schema_completo.sql`, `projetorrgi51.sql` e scripts de migração)
-- **Frontend:** HTML/PHP nas views (`views/`), CSS (`public/assets/css/style.css`) e JavaScript (`public/assets/js/cep.js`)
+## 🚀 Funcionalidades
 
-## 📁 Estrutura do projeto
+### 👤 Clientes
+- Cadastro de clientes.
+- Consulta de CEP por meio da API ViaCEP.
+- Visualização do cardápio.
+- Montagem e finalização de pedidos.
+- Aplicação de desconto em pedidos com 7 ou mais itens.
+- Consulta de pedidos realizados.
 
-```text
-projetobernardolohana/
-├── config/                   # Configuração da base de dados (db.php)
-├── controllers/              # Controladores (auth, produto, venda, pedido, etc.)
-├── helpers/                  # Funções auxiliares e ACL (acl.php)
-├── models/                   # Modelos de dados (produto, venda, entrada, etc.)
-├── public/
-│   ├── assets/               # CSS, JS (cep.js) e imagens padrão
-│   └── uploads/              # Imagens enviadas (produtos, fornecedores e img)
-├── views/                    # Páginas e interfaces do sistema
-└── index.php                 # Ponto de entrada da aplicação
+### 🍽️ Pedidos
+- Registro e gerenciamento de pedidos.
+- Armazenamento dos produtos, quantidades e valores.
+- Cálculo de valores e descontos.
+- Geração de comprovante interno do pedido.
+
+### 📦 Controle de estoque
+- Registro de entradas de mercadorias.
+- Controle de movimentações de estoque.
+- Consulta de movimentações.
+- Acompanhamento da quantidade de produtos.
+- Consulta de estoque e alertas.
+
+### 🛠️ Gerenciamento
+- Gerenciamento de produtos e suas variações.
+- Gerenciamento de categorias.
+- Gerenciamento de fornecedores.
+- Gerenciamento de funcionários e cargos.
+
+## 👥 Perfis de acesso
+
+| Perfil | Funcionalidades |
+|---|---|
+| Cliente | Cadastro, consulta do cardápio, realização de pedidos e consulta de pedidos anteriores. |
+| Garçom | Acesso ao sistema, registro de pedidos e funcionalidades operacionais. |
+| Gerente | Gerenciamento de produtos, categorias, fornecedores, funcionários, cargos e operações administrativas. |
+
+## 💻 Tecnologias utilizadas
+
+- **PHP** — desenvolvimento da lógica e funcionalidades do sistema.
+- **MySQL** — armazenamento e gerenciamento dos dados.
+- **HTML5** — estruturação das páginas.
+- **CSS3** — estilização e layout.
+- **JavaScript** — funcionalidades interativas.
+- **ViaCEP API** — consulta e preenchimento de informações de endereço a partir do CEP.
+
+## 🗄️ Banco de dados
+
+O banco de dados utilizado no projeto possui tabelas destinadas ao armazenamento e gerenciamento de:
+
+- Usuários;
+- Produtos;
+- Variações de produtos;
+- Categorias;
+- Pedidos;
+- Entradas e movimentações de mercadorias;
+- Fornecedores;
+- Funcionários;
+- Cargos.
+
+## ⚙️ Instalação e configuração
+
+1. Faça o download ou clone este repositório.
+2. Configure um servidor compatível com PHP e MySQL.
+3. Importe o arquivo SQL do projeto para o banco de dados.
+4. Configure as credenciais de conexão com o banco de dados no arquivo correspondente do projeto.
+5. Disponibilize os arquivos na pasta pública do servidor.
+6. Acesse o sistema pelo navegador.
+
+## 🌐 APIs utilizadas
+
+### ViaCEP
+Utilizada para consultar informações de endereço a partir do CEP informado, facilitando o preenchimento de formulários.
+
+Site: https://viacep.com.br/
+
+## 📚 Projeto acadêmico
+
+Este projeto foi desenvolvido como parte de um trabalho acadêmico, com o propósito de aplicar conhecimentos de desenvolvimento web, banco de dados, organização de sistemas e integração de APIs.
+
+---
+
+**Panela Quente — Sistema de gerenciamento de restaurante.**
