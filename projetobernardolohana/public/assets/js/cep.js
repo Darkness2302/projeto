@@ -1,25 +1,57 @@
-// Preenche o campo "Lugar" com o endereço ao digitar um CEP (ViaCEP).
-// Funciona com o CEP digitado sozinho: 01001-000 ou 01001000.
 (function () {
-  var input = document.getElementById('f-lugar');
-  if (!input) return;
+    'use strict';
 
-  function buscarCep() {
-    var m = (input.value || '').match(/^\s*(\d{5})-?(\d{3})\s*$/);
-    if (!m) return;
-    var cep = m[1] + m[2];
+    const campo = document.getElementById('f-lugar');
 
-    fetch('https://viacep.com.br/ws/' + cep + '/json/')
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d.erro) return;
-        var cidade = d.localidade ? d.localidade + (d.uf ? ' - ' + d.uf : '') : '';
-        var partes = [d.logradouro, d.bairro, cidade].filter(Boolean);
-        input.value = partes.join(', ') + ' - CEP ' + m[1] + '-' + m[2];
-      })
-      .catch(function () {});
-  }
+    if (!campo) return;
 
-  input.addEventListener('blur', buscarCep);
-  input.addEventListener('change', buscarCep);
+    let ultimoCEP = '';
+    let consultaAtual = 0;
+
+    campo.addEventListener('input', function () {
+        const cep = campo.value.replace(/\D/g, '');
+
+        campo.setCustomValidity('');
+
+        if (cep.length !== 8) {
+            ultimoCEP = '';
+            consultaAtual++;
+            return;
+        }
+
+        if (cep === ultimoCEP) return;
+
+        ultimoCEP = cep;
+        const id = ++consultaAtual;
+
+        fetch(`https://viacep.com.br/ws/${cep}/json/`)
+            .then(resposta => resposta.json())
+            .then(dados => {
+                if (id !== consultaAtual) return;
+
+                if (campo.value.replace(/\D/g, '') !== cep) return;
+
+                if (dados.erro) {
+                    ultimoCEP = '';
+                    campo.setCustomValidity('CEP não encontrado.');
+                    campo.reportValidity();
+                    return;
+                }
+
+                const endereco = [
+                    dados.logradouro,
+                    dados.bairro,
+                    dados.localidade,
+                    dados.uf
+                ].filter(Boolean).join(', ');
+
+                if (endereco) {
+                    campo.value = endereco;
+                }
+            })
+            .catch(erro => {
+                ultimoCEP = '';
+                console.error('Erro no ViaCEP:', erro);
+            });
+    });
 })();
