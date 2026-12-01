@@ -8,7 +8,7 @@ $nomeUser = $_SESSION['nome'] ?? 'Usuário';
     <meta charset="utf-8">
     <title>Categorias</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/loja_roupas/public/assets/src/style.css"
+    <link rel="stylesheet" href="public/assets/src/style.css"
 </head>
 
 <body>
