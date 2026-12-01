@@ -7,9 +7,9 @@ class Database
         if (self::$conn === null) {
             try {
                 self::$conn=new PDO(
-                    "mysql:host=sql112.infinityfree.com;dbname=if0_43312158_projetorrgi51;charset=utf8mb4",
-                    "if0_43312158",
-                    "QfCQRjNVxoRX4HB",
+                    "mysql:host=localhost;dbname=projetorrgi51;charset=utf8mb4",
+                    "root",
+                    "",
                     [
                         PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
                         PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC
